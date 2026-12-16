@@ -21,7 +21,7 @@ box (host settings are inferred from your address), and with any other IMAP
 server if you pass the hosts yourself. Runs anywhere Node ≥ 18 runs, including
 Android (Termux / Saturn).
 
-## Quick start (Gmail, 3 minutes)
+## Option A: quick start with an app password (3 minutes)
 
 **1. Turn on 2-Step Verification** — Google only offers app passwords to accounts that have it:
 <https://myaccount.google.com/signinoptions/twosv>
@@ -98,6 +98,59 @@ address. Any other IMAP server works too — pass `--imap-host`, `--imap-port`,
 | `Application-specific password required` | Same: 2-Step Verification is on, so Gmail needs an app password. |
 | `no mail account configured` | Run `mailctl login …`, or set `MAIL_USER`/`MAIL_PASSWORD`. |
 | Folder not found on Gmail | Gmail's folders are `[Gmail]/All Mail`, `[Gmail]/Sent Mail`, `[Gmail]/Trash` — run `mailctl folders` to see the real names. |
+
+## Option B: official Gmail API with OAuth (Personal mode)
+
+If you would rather use Google's supported path, you can — without the old
+pain. Google Cloud now has **Personal mode**: it creates the project and the
+OAuth client in one step, the app is locked to your own account, there is no
+consent screen to fill in and **no app verification**. Because the project is
+not in "Testing", the refresh token does not expire after 7 days either.
+
+1. Open <https://console.cloud.google.com/auth/overview> and follow the quick
+   setup for personal use ([docs](https://support.google.com/cloud/answer/15544987)).
+2. Enable the Gmail API for the project.
+3. Create an OAuth client of type **Desktop app** and download the JSON.
+4. Sign in:
+
+```bash
+mailctl login --oauth --credentials ~/Downloads/client_secret_xxx.json
+```
+
+A browser opens, you approve, and the tokens are stored in
+`~/.config/gmail-imap-mcp/accounts.json`. Everything else — the CLI, the MCP
+tools, the Pi skill — works exactly the same; the server talks to the Gmail API
+instead of IMAP/SMTP. Scopes requested: `gmail.modify` and `gmail.send`.
+
+Which one should you pick?
+
+| | app password (option A) | OAuth Personal mode (option B) |
+| --- | --- | --- |
+| Setup | 3 commands, no console | a few clicks in Google Cloud |
+| Google's official path | no (but documented and supported) | yes |
+| Works with non-Gmail IMAP | yes | no, Gmail only |
+| Expiry | none until you revoke it | refresh token, renewed automatically |
+| Granularity | full mailbox access | only the scopes you grant |
+
+## Is the app password route "allowed"?
+
+Short answer: yes, it is a documented Google feature, and OAuth is offered here
+too if you prefer the API path. The details, checked against Google's own pages:
+
+| Question | Source | Where this project stands |
+|---|---|---|
+| Didn't Google kill password access to IMAP/SMTP? | [Transition from less secure apps to OAuth](https://knowledge.workspace.google.com/admin/sync/transition-from-less-secure-apps-to-oauth) — "Starting March 14, 2025 ... You will no longer use a password for access (**with the exception of app passwords**)" | What ended was basic auth with your account password. App passwords were explicitly carved out and still sign in to Gmail IMAP/SMTP. |
+| Are app passwords supported? | [Sign in with app passwords](https://support.google.com/mail/answer/185833) | Yes, for personal accounts with 2-Step Verification. Google calls them "not recommended" and prefers Sign in with Google, so this is a supported-but-not-preferred path. |
+| Can an admin block it? | Same admin page | Yes. Workspace/organisation accounts, accounts on Advanced Protection, and accounts whose 2SV is security-key-only cannot create app passwords. Use option B there. |
+| What about the official API? | [Google Auth Platform — Personal mode](https://support.google.com/cloud/answer/15544987) | Option B uses it: your own OAuth client, `gmail.modify` + `gmail.send` scopes, no app verification, no test-user cap. |
+| Is anything being scraped or reverse-engineered? | — | No. Both paths are published interfaces: RFC IMAP/SMTP on `imap.gmail.com`, or the documented Gmail REST API. No credential extraction from other apps, no undocumented endpoints, no traffic through a third party. |
+
+Heads-up for the future: Gmail keeps narrowing password-based access (POP for
+third-party accounts ends in January 2026). If app passwords ever go away for
+personal accounts, option B already covers Gmail, and option A keeps working
+with every other IMAP provider.
+
+*Checked December 2026 against the pages linked above; Google's policies change.*
 
 ## CLI
 

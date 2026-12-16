@@ -76,16 +76,32 @@ function writeFileConfig(cfg) {
 function materialize(partial) {
   const provider = partial.provider || guessProvider(partial.user);
   const preset = (provider && PROVIDERS[provider]) || {};
-  return {
+  const acc = {
     name: partial.name || partial.user,
     user: partial.user,
     pass: partial.pass,
+    auth: partial.auth || (partial.tokens ? 'oauth' : 'app-password'),
     provider: provider || 'custom',
     from: partial.from || partial.user,
     imap: { ...(preset.imap || {}), ...(partial.imap || {}) },
     smtp: { ...(preset.smtp || {}), ...(partial.smtp || {}) },
     folders: { ...(preset.folders || {}), ...(partial.folders || {}) },
   };
+  if (acc.auth === 'oauth') {
+    acc.client = partial.client;
+    acc.tokens = partial.tokens;
+    // the Gmail API backend refreshes tokens and writes them back
+    acc.saveTokens = (tokens) => saveTokens(acc.name, tokens);
+  }
+  return acc;
+}
+
+/** Persist refreshed OAuth tokens for an account. */
+function saveTokens(name, tokens) {
+  const cfg = readFileConfig();
+  if (!cfg.accounts || !cfg.accounts[name]) return;
+  cfg.accounts[name].tokens = tokens;
+  writeFileConfig(cfg);
 }
 
 function envAccount() {
@@ -150,7 +166,7 @@ function listAccounts() {
 
 function saveAccount(partial, { makeDefault = true } = {}) {
   const acc = materialize(partial);
-  if (!acc.imap.host) {
+  if (acc.auth !== 'oauth' && !acc.imap.host) {
     throw new Error(
       'unknown provider - pass --imap-host and --smtp-host (or --provider gmail|outlook|yahoo|fastmail|icloud|zoho)'
     );
@@ -160,6 +176,9 @@ function saveAccount(partial, { makeDefault = true } = {}) {
   cfg.accounts[acc.name] = {
     user: acc.user,
     pass: acc.pass,
+    auth: acc.auth,
+    client: acc.client,
+    tokens: acc.tokens,
     provider: acc.provider,
     from: acc.from,
     imap: acc.imap,
@@ -184,6 +203,7 @@ module.exports = {
   CONFIG_DIR,
   CONFIG_FILE,
   PROVIDERS,
+  saveTokens,
   guessProvider,
   getAccount,
   listAccounts,

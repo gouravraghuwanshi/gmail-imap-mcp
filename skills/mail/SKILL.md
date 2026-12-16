@@ -13,6 +13,8 @@ password. Install: `npm i -g gmail-imap-mcp`.
 ```bash
 mailctl accounts      # none -> ask the user for an app password, then:
 mailctl login --user you@gmail.com --password "<16 char app password>"
+# or the official Gmail API path (Google Cloud "Personal mode" OAuth client):
+mailctl login --oauth --credentials ~/Downloads/client_secret.json
 ```
 
 ## Reading

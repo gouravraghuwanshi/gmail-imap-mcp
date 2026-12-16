@@ -1,7 +1,7 @@
 'use strict';
 // MCP server (stdio, JSON-RPC 2.0) exposing an IMAP/SMTP mailbox as tools.
 
-const mail = require('./mail');
+const mail = require('./backend');
 const config = require('./config');
 const pkg = require('../package.json');
 
@@ -69,7 +69,7 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        uid: num('Message uid from list_messages/search_messages'),
+        uid: str('Message uid from list_messages/search_messages'),
         mailbox: str('Folder the uid belongs to, default INBOX'),
         markRead: bool('Mark the message as read, default true'),
         maxChars: num('Truncate the body to this many characters, default 20000'),
@@ -107,7 +107,7 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        uid: num('Message uid to reply to'),
+        uid: str('Message uid to reply to'),
         mailbox: str('Folder of the message, default INBOX'),
         text: str('Reply body'),
         replyAll: bool('Also reply to the Cc recipients'),
@@ -124,7 +124,7 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        uid: num('Message uid'),
+        uid: str('Message uid'),
         mailbox: str('Folder, default INBOX'),
         action: { type: 'string', enum: ['read', 'unread', 'star', 'unstar'] },
         account: account(),
@@ -139,7 +139,7 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        uid: num('Message uid'),
+        uid: str('Message uid'),
         mailbox: str('Current folder, default INBOX'),
         target: str('Destination folder'),
         account: account(),
@@ -154,7 +154,7 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        uid: num('Message uid'),
+        uid: str('Message uid'),
         mailbox: str('Folder, default INBOX'),
         account: account(),
       },
@@ -168,7 +168,7 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        uid: num('Message uid'),
+        uid: str('Message uid'),
         mailbox: str('Folder, default INBOX'),
         filename: str('Attachment file name (default: the first attachment)'),
         directory: str('Target directory, default the current directory'),

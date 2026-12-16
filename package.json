@@ -1,7 +1,7 @@
 {
   "name": "gmail-imap-mcp",
-  "version": "0.2.0",
-  "description": "Gmail (and any IMAP mailbox) for AI agents: MCP server + CLI to read, search, send and reply to email with an app password - no OAuth, no Google Cloud project.",
+  "version": "0.3.0",
+  "description": "Gmail and any IMAP mailbox for AI agents: MCP server + CLI. Sign in with an app password or with your own OAuth client (Google Cloud Personal mode).",
   "main": "src/mail.js",
   "scripts": {
     "start": "node bin/mail-mcp.js"

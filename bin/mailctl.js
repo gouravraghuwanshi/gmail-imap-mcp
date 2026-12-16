@@ -2,15 +2,21 @@
 'use strict';
 // mailctl - IMAP/SMTP mailbox from the terminal.
 
-const mail = require('../src/mail');
+const mail = require('../src/backend');
 const config = require('../src/config');
+const oauth = require('../src/oauth');
 
 const USAGE = `mailctl - your mailbox from the terminal (IMAP/SMTP, no OAuth)
 
-Setup
+Setup - pick one
   mailctl login --user you@gmail.com --password <app password> [--name work]
-      Gmail/Outlook/Yahoo/Fastmail/iCloud/Zoho are detected from the address.
-      Otherwise add --imap-host H --imap-port 993 --smtp-host H --smtp-port 465
+      IMAP/SMTP with an app password. Gmail/Outlook/Yahoo/Fastmail/iCloud/Zoho
+      are detected from the address; otherwise add --imap-host H --imap-port 993
+      --smtp-host H --smtp-port 465.
+  mailctl login --oauth --credentials client_secret.json [--name gmail]
+      Official Gmail API with your own OAuth client. Create it in one step with
+      Google Cloud "Personal mode" (no consent screen, no app verification):
+      https://console.cloud.google.com/auth/overview
   mailctl accounts                       list configured accounts
   mailctl logout <name>                  remove an account
   mailctl check                          test IMAP + SMTP
@@ -72,6 +78,8 @@ function parseArgs(argv) {
       case '--all': o.replyAll = true; break;
       case '--quote': o.quote = true; break;
       case '--json': o.json = true; break;
+      case '--oauth': o.oauth = true; break;
+      case '--credentials': case '--creds': o.credentials = next(); break;
       case '-h': case '--help': o.help = true; break;
       default: o.rest.push(a);
     }
@@ -103,6 +111,45 @@ async function main() {
     return new Promise(() => {});
   }
 
+  if (cmd === 'login' && (o.oauth || o.credentials)) {
+    if (!o.credentials) {
+      console.error(
+        'usage: mailctl login --oauth --credentials <client_secret.json>\n' +
+          'Create the client in one step at https://console.cloud.google.com/auth/overview (Personal mode).'
+      );
+      return 2;
+    }
+    const client = oauth.readClientFile(o.credentials);
+    const tokens = await oauth.authorize({
+      ...client,
+      onUrl: (url) => {
+        process.stderr.write('\nOpen this URL and approve access:\n\n' + url + '\n\n');
+        for (const opener of ['termux-open-url', 'xdg-open', 'open']) {
+          try {
+            require('child_process').execFileSync(opener, [url], { stdio: 'ignore' });
+            break;
+          } catch {}
+        }
+        process.stderr.write('Waiting for the redirect...\n');
+      },
+    });
+    const email = (await oauth.whoami(tokens.accessToken)) || o.user;
+    if (!email) throw new Error('could not determine the account address');
+    const acc = config.saveAccount({
+      name: o.name || email,
+      user: email,
+      auth: 'oauth',
+      provider: 'gmail',
+      from: o.from || email,
+      client,
+      tokens,
+    });
+    process.stderr.write(`Signed in as ${acc.user}. Checking...\n`);
+    const check = await mail.checkConnection(config.getAccount(acc.name));
+    out(o, check, JSON.stringify(check, null, 2));
+    return 0;
+  }
+
   if (cmd === 'login') {
     if (!o.user || !o.pass) {
       console.error('usage: mailctl login --user you@gmail.com --password <app password>');
@@ -121,7 +168,7 @@ async function main() {
     });
     process.stderr.write(`Saved ${acc.name} (${acc.provider}). Checking...\n`);
     const check = await mail.checkConnection(config.getAccount(acc.name));
-    out(opts(o), check, JSON.stringify(check, null, 2));
+    out(o, check, JSON.stringify(check, null, 2));
     return check.imap.ok && check.smtp.ok ? 0 : 1;
   }
   if (cmd === 'accounts') {
@@ -145,7 +192,7 @@ async function main() {
     case 'check': {
       const r = await mail.checkConnection(acc);
       out(o, r, JSON.stringify(r, null, 2));
-      return r.imap.ok && r.smtp.ok ? 0 : 1;
+      return r.api ? 0 : r.imap.ok && r.smtp.ok ? 0 : 1;
     }
     case 'folders': {
       const r = await mail.listMailboxes(acc);
@@ -182,7 +229,7 @@ async function main() {
     }
     case 'read': {
       const r = await mail.readMessage(acc, {
-        uid: Number(o.rest[0]),
+        uid: uidOf(acc, o.rest[0]),
         mailbox,
         markRead: !o.keepUnread,
       });
@@ -210,7 +257,7 @@ async function main() {
       return 0;
     }
     case 'reply': {
-      const uid = Number(o.rest.shift());
+      const uid = uidOf(acc, o.rest.shift());
       const r = await mail.replyToMessage(acc, {
         uid,
         mailbox,
@@ -223,7 +270,7 @@ async function main() {
     }
     case 'flag': {
       const r = await mail.flagMessage(acc, {
-        uid: Number(o.rest[0]),
+        uid: uidOf(acc, o.rest[0]),
         mailbox,
         action: o.rest[1],
       });
@@ -232,7 +279,7 @@ async function main() {
     }
     case 'move': {
       const r = await mail.moveMessage(acc, {
-        uid: Number(o.rest[0]),
+        uid: uidOf(acc, o.rest[0]),
         mailbox,
         target: o.rest.slice(1).join(' '),
       });
@@ -240,13 +287,13 @@ async function main() {
       return 0;
     }
     case 'delete': {
-      const r = await mail.deleteMessage(acc, { uid: Number(o.rest[0]), mailbox });
+      const r = await mail.deleteMessage(acc, { uid: uidOf(acc, o.rest[0]), mailbox });
       out(o, r, `Trashed uid ${r.uid}.`);
       return 0;
     }
     case 'attachment': {
       const r = await mail.saveAttachment(acc, {
-        uid: Number(o.rest[0]),
+        uid: uidOf(acc, o.rest[0]),
         mailbox,
         filename: o.file,
         directory: o.dir || '.',
@@ -261,9 +308,9 @@ async function main() {
   }
 }
 
-// small helper so `login` can reuse the --json flag object
-function opts(o) {
-  return { json: o.json };
+// IMAP uses numeric uids, the Gmail API uses string message ids
+function uidOf(account, value) {
+  return account.auth === 'oauth' ? String(value) : Number(value);
 }
 
 main().then(

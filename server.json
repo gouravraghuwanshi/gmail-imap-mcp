@@ -7,12 +7,12 @@
     "url": "https://github.com/gouravraghuwanshi/gmail-imap-mcp",
     "source": "github"
   },
-  "version": "0.2.0",
+  "version": "0.3.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "gmail-imap-mcp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "transport": { "type": "stdio" },
       "environmentVariables": [
         { "name": "MAIL_USER", "description": "Mailbox address (optional if mailctl login was used)", "isRequired": false, "format": "string" },

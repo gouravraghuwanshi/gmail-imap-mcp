@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 - 2026-12-16
+
+- Second authentication option: the official Gmail API with your own OAuth
+  client, created in one step through Google Cloud Personal mode
+  (`mailctl login --oauth --credentials client_secret.json`). No consent screen,
+  no app verification, no 100-test-user cap, no 7-day token expiry.
+- The CLI, the MCP tools and the Pi skill are identical on both backends.
+- README documents how each path stands against Google-s published auth policy.
+
 ## 0.2.0 - 2026-12-16
 
 - Renamed to **gmail-imap-mcp** so it is obvious this is the Gmail/IMAP server
