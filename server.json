@@ -4,15 +4,15 @@
   "title": "Mail (IMAP/SMTP)",
   "description": "Read, search, send and reply to email over IMAP/SMTP with an app password - no OAuth.",
   "repository": {
-    "url": "https://github.com/gouravraghuwanshi/mail-mcp",
+    "url": "https://github.com/gouravraghuwanshi/inbox-mcp",
     "source": "github"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "packages": [
     {
       "registryType": "npm",
-      "identifier": "mail-mcp",
-      "version": "0.1.0",
+      "identifier": "inbox-mcp",
+      "version": "0.1.1",
       "transport": { "type": "stdio" },
       "environmentVariables": [
         { "name": "MAIL_USER", "description": "Mailbox address (optional if mailctl login was used)", "isRequired": false, "format": "string" },

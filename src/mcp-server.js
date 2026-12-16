@@ -239,7 +239,7 @@ function start() {
   try {
     config.getAccount();
   } catch (e) {
-    process.stderr.write('mail-mcp: ' + e.message + '\n');
+    process.stderr.write('inbox-mcp: ' + e.message + '\n');
   }
   let buf = '';
   let pending = 0;

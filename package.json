@@ -1,6 +1,6 @@
 {
-  "name": "mail-mcp",
-  "version": "0.1.0",
+  "name": "inbox-mcp",
+  "version": "0.1.1",
   "description": "Your mailbox for agents: IMAP/SMTP MCP server + CLI (Gmail, Outlook, Fastmail...) with an app password, no OAuth.",
   "main": "src/mail.js",
   "scripts": {
@@ -26,8 +26,8 @@
     "nodemailer": "^10.6.7"
   },
   "bin": {
-    "mailctl": "./bin/mailctl.js",
-    "mail-mcp": "./bin/mail-mcp.js"
+    "mailctl": "bin/mailctl.js",
+    "inbox-mcp": "bin/mail-mcp.js"
   },
   "files": [
     "bin",
@@ -42,7 +42,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gouravraghuwanshi/mail-mcp.git"
+    "url": "git+https://github.com/gouravraghuwanshi/inbox-mcp.git"
   },
   "mcpName": "io.github.gouravraghuwanshi/mail",
   "pi": {
