@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gouravraghuwanshi/mail",
+  "title": "Mail (IMAP/SMTP)",
+  "description": "Read, search, send and reply to email over IMAP/SMTP with an app password - no OAuth.",
+  "repository": {
+    "url": "https://github.com/gouravraghuwanshi/mail-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "mail-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        { "name": "MAIL_USER", "description": "Mailbox address (optional if mailctl login was used)", "isRequired": false, "format": "string" },
+        { "name": "MAIL_PASSWORD", "description": "App password for the mailbox", "isRequired": false, "isSecret": true, "format": "string" }
+      ]
+    }
+  ]
+}
