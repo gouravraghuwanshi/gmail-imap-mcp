@@ -132,25 +132,61 @@ Which one should you pick?
 | Expiry | none until you revoke it | refresh token, renewed automatically |
 | Granularity | full mailbox access | only the scopes you grant |
 
-## Is the app password route "allowed"?
+## Authentication policy, honestly
 
-Short answer: yes, it is a documented Google feature, and OAuth is offered here
-too if you prefer the API path. The details, checked against Google's own pages:
+Two things are worth knowing before you pick a path, both checked December 2026
+against Google's own pages.
 
-| Question | Source | Where this project stands |
-|---|---|---|
-| Didn't Google kill password access to IMAP/SMTP? | [Transition from less secure apps to OAuth](https://knowledge.workspace.google.com/admin/sync/transition-from-less-secure-apps-to-oauth) — "Starting March 14, 2025 ... You will no longer use a password for access (**with the exception of app passwords**)" | What ended was basic auth with your account password. App passwords were explicitly carved out and still sign in to Gmail IMAP/SMTP. |
-| Are app passwords supported? | [Sign in with app passwords](https://support.google.com/mail/answer/185833) | Yes, for personal accounts with 2-Step Verification. Google calls them "not recommended" and prefers Sign in with Google, so this is a supported-but-not-preferred path. |
-| Can an admin block it? | Same admin page | Yes. Workspace/organisation accounts, accounts on Advanced Protection, and accounts whose 2SV is security-key-only cannot create app passwords. Use option B there. |
-| What about the official API? | [Google Auth Platform — Personal mode](https://support.google.com/cloud/answer/15544987) | Option B uses it: your own OAuth client, `gmail.modify` + `gmail.send` scopes, no app verification, no test-user cap. |
-| Is anything being scraped or reverse-engineered? | — | No. Both paths are published interfaces: RFC IMAP/SMTP on `imap.gmail.com`, or the documented Gmail REST API. No credential extraction from other apps, no undocumented endpoints, no traffic through a third party. |
+### App passwords (option A) are a carve-out, not a hack
 
-Heads-up for the future: Gmail keeps narrowing password-based access (POP for
-third-party accounts ends in January 2026). If app passwords ever go away for
-personal accounts, option B already covers Gmail, and option A keeps working
-with every other IMAP provider.
+Google turned off basic authentication for IMAP/SMTP on March 14, 2025, but the
+announcement says it plainly: *"You will no longer use a password for access
+(**with the exception of app passwords**)"*
+([source](https://knowledge.workspace.google.com/admin/sync/transition-from-less-secure-apps-to-oauth)).
+App passwords are [documented](https://support.google.com/mail/answer/185833),
+require 2-Step Verification, and are revocable per app. Google calls them "not
+recommended" and prefers Sign in with Google, so treat this as
+supported-but-not-preferred rather than endorsed. They are unavailable on
+Workspace accounts whose admin blocks them, on Advanced Protection accounts, and
+when 2SV is security-key-only.
 
-*Checked December 2026 against the pages linked above; Google's policies change.*
+### The Gmail API path (option B) is changing for agents in 2027
+
+On November 24, 2026 Google added the
+[Workspace AI Tools Addendum](https://workspace.google.com/terms/ai-tools) to the
+Google APIs Terms of Service. From **February 1, 2027**, a tool that "is or is
+driven by an AI Agent, an AI Harness or an AI model" must reach Workspace data
+through a **Google MCP server** (or `gwscli`, which calls them); external agents
+that keep calling the REST APIs directly are capped at Standard Tier quotas
+(5,000 requests per day per project) and the contractual requirement applies
+regardless ([tiers and dates](https://developers.google.com/workspace/guides/quota-usage-tiers)).
+Internal, same-organisation use is exempt, and so is anything no AI model drives.
+
+Read literally, that is the opposite of the usual advice: for an **agent**, the
+OAuth/REST route is the one with a deadline on it, and Google's answer is its own
+Gmail MCP server. Option B stays in the project because it is still the right
+choice for personal, non-agent scripting, for Workspace accounts that block app
+passwords, and for people who want scope-limited access today — but if you drive
+it from an agent after February 2027, you are the party who has to be comfortable
+with that addendum.
+
+Where option A sits is less clear-cut. The addendum supplements the API Terms,
+which govern the Workspace **APIs**; IMAP/SMTP with an app password is not one of
+them, and no tiering or MCP enforcement exists on that path. The definition of a
+"GWS Access Point" is broad enough ("API, connector, proxy, command line
+interface, or third-party service") that Google could read it more widely, so
+this is a judgement call rather than a guarantee.
+
+### What this project does not do
+
+No scraping, no undocumented endpoints, no credentials taken from other apps, no
+traffic through any server of mine. Both paths are published interfaces —
+RFC IMAP/SMTP on `imap.gmail.com`, or the documented Gmail REST API — running
+on your own machine with your own credentials. Nothing is stored anywhere except
+`~/.config/gmail-imap-mcp/`, and no message content is sent anywhere but to your
+mail provider and your own agent.
+
+*Policies change; re-check the linked pages before relying on any of this.*
 
 ## CLI
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 - 2026-12-16
+
+- README documents Google-s Workspace AI Tools Addendum (Nov 24, 2026): from
+  February 1, 2027 agent-driven tools must reach Workspace data through a Google
+  MCP server, which affects the OAuth/REST path rather than IMAP.
+
 ## 0.3.0 - 2026-12-16
 
 - Second authentication option: the official Gmail API with your own OAuth
