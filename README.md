@@ -2,9 +2,13 @@
 
 **Gmail for your AI agent** — and any other IMAP mailbox.
 
-Your mailbox for AI agents — over plain **IMAP/SMTP**, with an **app password**.
-No Google Cloud project, no OAuth consent screen, no 100-test-user cap, no
-tokens that expire after 7 days. Set it up once and it keeps working.
+Read, search, send and reply to your email from Claude Code, Cursor, Cline,
+Saturn or any MCP client. Authentication is a Google **app password**, so there
+is no Google Cloud project, no OAuth consent screen, no 100-test-user cap and
+no token that expires after 7 days. Set it up once and it keeps working.
+
+Nothing is hosted: the server runs locally on your own machine and talks
+straight to Gmail over IMAP/SMTP. Your credentials stay on your device.
 
 Two entry points:
 
@@ -17,34 +21,83 @@ box (host settings are inferred from your address), and with any other IMAP
 server if you pass the hosts yourself. Runs anywhere Node ≥ 18 runs, including
 Android (Termux / Saturn).
 
-## Install
+## Quick start (Gmail, 3 minutes)
+
+**1. Turn on 2-Step Verification** — Google only offers app passwords to accounts that have it:
+<https://myaccount.google.com/signinoptions/twosv>
+
+**2. Create an app password** — a 16-character code just for mail, not your real
+password, revocable at any time:
+<https://myaccount.google.com/apppasswords>
+
+Type any name (for example `agent`), press **Create**, and copy the code — it
+looks like `abcd efgh ijkl mnop`.
+
+**3. Install and log in.** Everything runs on your own machine; nothing is
+hosted, and your password never leaves your computer:
 
 ```bash
-npm install -g gmail-imap-mcp     # or: npx gmail-imap-mcp
-```
-
-## Log in (once)
-
-Create an **app password** — not your normal password:
-
-| Provider | Where |
-| --- | --- |
-| Gmail | https://myaccount.google.com/apppasswords (needs 2-Step Verification) |
-| Outlook | account.microsoft.com → Security → Advanced → App passwords |
-| Yahoo | account.yahoo.com → Account security → Generate app password |
-| Fastmail / iCloud / Zoho | account settings → app passwords |
-
-```bash
+npm install -g gmail-imap-mcp
 mailctl login --user you@gmail.com --password "abcd efgh ijkl mnop"
-mailctl check
+mailctl check        # should print imap ok + smtp ok
 ```
 
-Credentials are stored in `~/.config/gmail-imap-mcp/accounts.json` (mode 600). You can
-keep several accounts (`--name work`) and pick one per command with `-a work`.
+**4. Add it to your agent** (Claude Code / Claude Desktop / Cursor / Cline style):
 
-Prefer environment variables? Set `MAIL_USER` and `MAIL_PASSWORD` (plus
-`IMAP_HOST`/`SMTP_HOST` for unknown providers) and skip `login` entirely — handy
-when configuring the MCP server in an agent.
+```json
+{
+  "mcpServers": {
+    "gmail": { "command": "npx", "args": ["-y", "gmail-imap-mcp"] }
+  }
+}
+```
+
+Pi: `pi mcp add gmail -- npx -y gmail-imap-mcp` · Saturn: *Connectors → add MCP
+server*, command `gmail-mcp`.
+
+If you would rather not store anything on disk, skip `mailctl login` and give
+the server the credentials as environment variables instead:
+
+```json
+{
+  "mcpServers": {
+    "gmail": {
+      "command": "npx",
+      "args": ["-y", "gmail-imap-mcp"],
+      "env": { "MAIL_USER": "you@gmail.com", "MAIL_PASSWORD": "abcd efgh ijkl mnop" }
+    }
+  }
+}
+```
+
+That is the whole setup. **Everyone uses their own mailbox and their own app
+password**, so there is no shared OAuth client: no Google Cloud project, no
+consent screen, no "100 test users" cap, no verification review, and no refresh
+token that dies after 7 days.
+
+### Not using Gmail?
+
+Outlook/Office 365, Yahoo, Fastmail, iCloud and Zoho are detected from your
+address. Any other IMAP server works too — pass `--imap-host`, `--imap-port`,
+`--smtp-host`, `--smtp-port` to `mailctl login`.
+
+| Provider | Where to create an app password |
+| --- | --- |
+| Gmail | <https://myaccount.google.com/apppasswords> |
+| Outlook / Microsoft | <https://account.microsoft.com/security> → Advanced security options → App passwords |
+| Yahoo | <https://login.yahoo.com/account/security> → Generate app password |
+| Fastmail | <https://app.fastmail.com/settings/security/apppasswords> |
+| iCloud | <https://account.apple.com/account/manage> → App-Specific Passwords |
+| Zoho | <https://accounts.zoho.com/home#security/device_password> |
+
+### Troubleshooting
+
+| Message | Fix |
+| --- | --- |
+| `Invalid credentials (Failure)` | You used your normal password — create an **app password** (step 2). |
+| `Application-specific password required` | Same: 2-Step Verification is on, so Gmail needs an app password. |
+| `no mail account configured` | Run `mailctl login …`, or set `MAIL_USER`/`MAIL_PASSWORD`. |
+| Folder not found on Gmail | Gmail's folders are `[Gmail]/All Mail`, `[Gmail]/Sent Mail`, `[Gmail]/Trash` — run `mailctl folders` to see the real names. |
 
 ## CLI
 
