@@ -1,4 +1,6 @@
-# inbox-mcp
+# gmail-imap-mcp
+
+**Gmail for your AI agent** — and any other IMAP mailbox.
 
 Your mailbox for AI agents — over plain **IMAP/SMTP**, with an **app password**.
 No Google Cloud project, no OAuth consent screen, no 100-test-user cap, no
@@ -6,7 +8,7 @@ tokens that expire after 7 days. Set it up once and it keeps working.
 
 Two entry points:
 
-- **`inbox-mcp`** — an MCP server (stdio) with 12 tools, for Claude Code, Saturn,
+- **`gmail-imap-mcp`** — an MCP server (stdio) with 12 tools, for Claude Code, Saturn,
   Cursor, Cline, or anything else that speaks MCP.
 - **`mailctl`** — the same thing as a CLI.
 
@@ -18,7 +20,7 @@ Android (Termux / Saturn).
 ## Install
 
 ```bash
-npm install -g inbox-mcp     # or: npx inbox-mcp
+npm install -g gmail-imap-mcp     # or: npx gmail-imap-mcp
 ```
 
 ## Log in (once)
@@ -37,7 +39,7 @@ mailctl login --user you@gmail.com --password "abcd efgh ijkl mnop"
 mailctl check
 ```
 
-Credentials are stored in `~/.config/inbox-mcp/accounts.json` (mode 600). You can
+Credentials are stored in `~/.config/gmail-imap-mcp/accounts.json` (mode 600). You can
 keep several accounts (`--name work`) and pick one per command with `-a work`.
 
 Prefer environment variables? Set `MAIL_USER` and `MAIL_PASSWORD` (plus
@@ -65,7 +67,7 @@ mailctl <command> --json               # machine readable
 ## MCP server
 
 ```bash
-inbox-mcp        # speaks MCP over stdio
+gmail-imap-mcp        # speaks MCP over stdio
 ```
 
 ```json
@@ -73,14 +75,14 @@ inbox-mcp        # speaks MCP over stdio
   "mcpServers": {
     "mail": {
       "command": "npx",
-      "args": ["-y", "inbox-mcp"]
+      "args": ["-y", "gmail-imap-mcp"]
     }
   }
 }
 ```
 
-In Pi: `pi mcp add mail -- npx -y inbox-mcp`. In Saturn: *Connectors → add MCP
-server*, command `inbox-mcp`.
+In Pi: `pi mcp add mail -- npx -y gmail-imap-mcp`. In Saturn: *Connectors → add MCP
+server*, command `gmail-imap-mcp`.
 
 ### Tools
 

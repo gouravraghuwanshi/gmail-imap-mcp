@@ -1,21 +1,23 @@
 {
-  "name": "inbox-mcp",
-  "version": "0.1.1",
-  "description": "Your mailbox for agents: IMAP/SMTP MCP server + CLI (Gmail, Outlook, Fastmail...) with an app password, no OAuth.",
+  "name": "gmail-imap-mcp",
+  "version": "0.2.0",
+  "description": "Gmail (and any IMAP mailbox) for AI agents: MCP server + CLI to read, search, send and reply to email with an app password - no OAuth, no Google Cloud project.",
   "main": "src/mail.js",
   "scripts": {
     "start": "node bin/mail-mcp.js"
   },
   "keywords": [
+    "gmail",
     "mcp",
     "model-context-protocol",
     "imap",
     "smtp",
     "email",
-    "gmail",
+    "mail",
     "cli",
     "agent",
-    "pi-package"
+    "pi-package",
+    "app-password"
   ],
   "author": "Gourav Raghuwanshi",
   "license": "MIT",
@@ -27,7 +29,7 @@
   },
   "bin": {
     "mailctl": "bin/mailctl.js",
-    "inbox-mcp": "bin/mail-mcp.js"
+    "gmail-mcp": "bin/mail-mcp.js"
   },
   "files": [
     "bin",
@@ -42,9 +44,9 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gouravraghuwanshi/inbox-mcp.git"
+    "url": "git+https://github.com/gouravraghuwanshi/gmail-imap-mcp.git"
   },
-  "mcpName": "io.github.gouravraghuwanshi/mail",
+  "mcpName": "io.github.gouravraghuwanshi/gmail",
   "pi": {
     "skills": [
       "./skills"

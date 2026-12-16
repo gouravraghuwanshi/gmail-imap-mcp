@@ -6,7 +6,7 @@ description: Read and send the user's email over IMAP/SMTP with the `mailctl` CL
 # Mail (IMAP/SMTP)
 
 `mailctl` talks to the user's mailbox directly over IMAP/SMTP with an app
-password. Install: `npm i -g inbox-mcp`.
+password. Install: `npm i -g gmail-imap-mcp`.
 
 ## Check it is configured
 

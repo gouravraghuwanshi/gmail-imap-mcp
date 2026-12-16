@@ -9,7 +9,7 @@ const os = require('os');
 const path = require('path');
 
 const CONFIG_DIR =
-  process.env.INBOX_MCP_HOME || path.join(os.homedir(), '.config', 'inbox-mcp');
+  process.env.GMAIL_MCP_HOME || path.join(os.homedir(), '.config', 'gmail-imap-mcp');
 const CONFIG_FILE = path.join(CONFIG_DIR, 'accounts.json');
 
 // Known providers so users only have to give an address and an app password.

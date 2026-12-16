@@ -1,10 +1,10 @@
-# inbox-mcp
+# gmail-imap-mcp
 
-IMAP/SMTP MCP server + `mailctl` CLI. Published as npm `inbox-mcp`
+IMAP/SMTP MCP server + `mailctl` CLI. Published as npm `gmail-imap-mcp`
 (the name `mail-mcp` is blocked: "too similar to existing package mailmcp"),
-MCP Registry `io.github.gouravraghuwanshi/mail`, GitHub gouravraghuwanshi/inbox-mcp.
+MCP Registry `io.github.gouravraghuwanshi/mail`, GitHub gouravraghuwanshi/gmail-imap-mcp.
 
-- Config/credentials: `~/.config/inbox-mcp/accounts.json` (0600) or MAIL_USER/MAIL_PASSWORD env.
+- Config/credentials: `~/.config/gmail-imap-mcp/accounts.json` (0600) or MAIL_USER/MAIL_PASSWORD env.
 - Auth is an app password (Gmail: myaccount.google.com/apppasswords); no OAuth, nothing expires.
 - src/config.js: provider presets (gmail/outlook/yahoo/fastmail/icloud/zoho) inferred from the address.
 - src/mail.js: imapflow + nodemailer + mailparser; every call opens and closes one IMAP connection.
