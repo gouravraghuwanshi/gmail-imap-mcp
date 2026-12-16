@@ -166,6 +166,17 @@ Message bodies are returned as plain text (HTML is stripped) and truncated at
 - App passwords are revocable at any time from the provider's security page, and
   they only unlock mail — not your whole account.
 
+## Try it online
+
+Browse the tools, check the quality score and test the server with the
+[MCP Inspector](https://glama.ai/mcp/inspector) on its
+[Glama listing](https://glama.ai/mcp/servers/gouravraghuwanshi/gmail-imap-mcp):
+
+[![gmail-imap-mcp MCP server](https://glama.ai/mcp/servers/gouravraghuwanshi/gmail-imap-mcp/badges/score.svg)](https://glama.ai/mcp/servers/gouravraghuwanshi/gmail-imap-mcp)
+
+Also listed in the official [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.gouravraghuwanshi/gmail)
+as `io.github.gouravraghuwanshi/gmail`.
+
 ## License
 
 MIT
