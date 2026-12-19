@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 - 2026-12-19
+
+- Fix all README/Pi install snippets: `npx -y gmail-imap-mcp` fails with
+  "could not determine executable to run" (package ships two bins).
+  Correct form: `npx -y -p gmail-imap-mcp gmail-mcp`.
+
 ## 0.3.1 - 2026-12-16
 
 - README documents Google-s Workspace AI Tools Addendum (Nov 24, 2026): from

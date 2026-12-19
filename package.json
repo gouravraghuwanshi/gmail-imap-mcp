@@ -1,6 +1,6 @@
 {
   "name": "gmail-imap-mcp",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Gmail and any IMAP mailbox for AI agents: MCP server + CLI. Sign in with an app password or with your own OAuth client (Google Cloud Personal mode).",
   "main": "src/mail.js",
   "scripts": {
