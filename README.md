@@ -47,12 +47,12 @@ mailctl check        # should print imap ok + smtp ok
 ```json
 {
   "mcpServers": {
-    "gmail": { "command": "npx", "args": ["-y", "gmail-imap-mcp"] }
+    "gmail": { "command": "npx", "args": ["-y", "-p", "gmail-imap-mcp", "gmail-mcp"] }
   }
 }
 ```
 
-Pi: `pi mcp add gmail -- npx -y gmail-imap-mcp` · Saturn: *Connectors → add MCP
+Pi: `pi mcp add gmail -- npx -y -p gmail-imap-mcp gmail-mcp` · Saturn: *Connectors → add MCP
 server*, command `gmail-mcp`.
 
 If you would rather not store anything on disk, skip `mailctl login` and give
@@ -63,7 +63,7 @@ the server the credentials as environment variables instead:
   "mcpServers": {
     "gmail": {
       "command": "npx",
-      "args": ["-y", "gmail-imap-mcp"],
+      "args": ["-y", "-p", "gmail-imap-mcp", "gmail-mcp"],
       "env": { "MAIL_USER": "you@gmail.com", "MAIL_PASSWORD": "abcd efgh ijkl mnop" }
     }
   }
@@ -217,13 +217,13 @@ gmail-imap-mcp        # speaks MCP over stdio
   "mcpServers": {
     "mail": {
       "command": "npx",
-      "args": ["-y", "gmail-imap-mcp"]
+      "args": ["-y", "-p", "gmail-imap-mcp", "gmail-mcp"]
     }
   }
 }
 ```
 
-In Pi: `pi mcp add mail -- npx -y gmail-imap-mcp`. In Saturn: *Connectors → add MCP
+In Pi: `pi mcp add mail -- npx -y -p gmail-imap-mcp gmail-mcp`. In Saturn: *Connectors → add MCP
 server*, command `gmail-imap-mcp`.
 
 ### Tools
